@@ -1,0 +1,9 @@
+{
+  "rollups": [
+    {
+      "provider": "antigravity",
+      "hour_bucket": "2026-11-20T14:00:00Z",
+      "tokens": 560
+    }
+  ]
+}

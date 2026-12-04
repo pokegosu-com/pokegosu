@@ -24,7 +24,7 @@ go install github.com/pokegosu-com/pokegosu/apps/cli/cmd/pokegosu@latest
 
 That build says `dev` for its version, since the version is written in only when the release is built.
 
-To uninstall, run `pokegosu coder hook uninstall claude-code codex` and `pokegosu auth logout`, which retires the machine so its key stops working, then delete the binary, and `~/.config/pokegosu` with it.
+To uninstall, run `pokegosu coder hook uninstall claude-code codex antigravity` and `pokegosu auth logout`, which retires the machine so its key stops working, then delete the binary, and `~/.config/pokegosu` with it.
 
 ## Using it
 
@@ -55,7 +55,7 @@ For a deployment other than the default, give its address: `pokegosu auth login 
 Then have your coding agent run the sync:
 
 ```sh
-pokegosu coder hook install claude-code   # and/or codex
+pokegosu coder hook install claude-code   # and/or codex, antigravity
 ```
 
 That adds hooks to Claude Code's user settings (`~/.claude/settings.json`, or under `CLAUDE_CONFIG_DIR`), and changes nothing else there:
@@ -71,6 +71,8 @@ So an open session reports every fifteen minutes or so, and a closing one report
 
 `pokegosu coder hook install codex` adds the same two hooks to Codex's user hooks (`~/.codex/hooks.json`, or under `CODEX_HOME`), logging to `hook.codex.jsonl`. Two things differ. Codex runs a hook from that file only once you trust it, and asks the next time it starts; until you do, the hooks do not run. And Codex gives a closing session's hooks three seconds at most, so that hook starts the sync in the background and returns, and the sync finishes after Codex has gone.
 
+`pokegosu coder hook install antigravity` adds a hook named `pokegosu` to Antigravity's user hooks (`~/.gemini/config/hooks.json`), which the app, `agy` and the IDE all read, logging to `hook.antigravity.jsonl`. Antigravity has no event for a session closing, so the sync runs as a session starts, sending what the last one left, and after each turn, every fifteen minutes or so. Both start the sync in the background and return, since Antigravity waits for its hooks before carrying on.
+
 | Command                                 | Does                                                                                                                                     |
 | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | `pokegosu coder hook install <agent>`   | Adds the hooks, or replaces them                                                                                                         |
@@ -79,9 +81,9 @@ So an open session reports every fifteen minutes or so, and a closing one report
 | `pokegosu coder hook doctor`            | Checks the folder the hooks log to is there, and each event has a hook that runs a binary that is still there; says how to fix it if not |
 
 - A sync reports nothing from before this machine was enrolled. What the logs hold from earlier is nobody's business but this machine's, and the server ignores those hours whoever sends them.
-- A sync reads every agent it knows: Claude Code (`~/.claude/projects`, or under `CLAUDE_CONFIG_DIR`) and Codex (`~/.codex/sessions` and `archived_sessions`, or under `CODEX_HOME`, including the `.jsonl.zst` logs Codex compresses after a week). Whichever agent's hook runs a sync, it sends both.
-- The server keeps the total each hour was sent last, so a log that disappears would lower hours already counted, and Claude Code deletes sessions after thirty days. A sync therefore keeps every Claude Code message and Codex turn it reads, with what it cost and the files it came from, in `~/.config/pokegosu/coder.messages.json`. A message counts from there only once every file it came from is gone; while its file is there, the file is what counts, so a count a newer pokegosu reads differently still changes. Messages read before this record existed are not in it. A Codex turn has no id of its own, so it is kept under its time and what it spent, as it is deduplicated.
-- `pokegosu coder scan` prints what the parser found without sending anything, counting the kept messages whose logs are gone as a sync would. Run it first when a number looks wrong. `--path` reads another directory instead, and needs `--provider claude_code` or `--provider codex` to say whose logs it holds; a sync or scan with `--path` reads only that directory, and leaves the kept messages alone.
+- A sync reads every agent it knows: Claude Code (`~/.claude/projects`, or under `CLAUDE_CONFIG_DIR`) and Codex (`~/.codex/sessions` and `archived_sessions`, or under `CODEX_HOME`, including the `.jsonl.zst` logs Codex compresses after a week) and Antigravity (each conversation's database in `~/.gemini/antigravity/conversations`, `antigravity-cli` for `agy`, `antigravity-ide` and a few more, or the directories `ANTIGRAVITY_DATA_DIR` lists, separated by commas). Whichever agent's hook runs a sync, it sends them all.
+- The server keeps the total each hour was sent last, so a log that disappears would lower hours already counted, and Claude Code deletes sessions after thirty days, as Antigravity deletes a conversation's database along with the conversation. A sync therefore keeps every Claude Code message, Codex turn and Antigravity call it reads, with what it cost and the files it came from, in `~/.config/pokegosu/coder.messages.json`. A message counts from there only once every file it came from is gone; while its file is there, the file is what counts, so a count a newer pokegosu reads differently still changes. Messages read before this record existed are not in it. A Codex turn has no id of its own, so it is kept under its time and what it spent, as it is deduplicated.
+- `pokegosu coder scan` prints what the parser found without sending anything, counting the kept messages whose logs are gone as a sync would. Run it first when a number looks wrong. `--path` reads another directory instead, and needs `--provider claude_code`, `codex` or `antigravity` to say whose logs it holds; a sync or scan with `--path` reads only that directory, and leaves the kept messages alone.
 - A machine is enrolled once. Its id lives in the settings, so a machine that was deleted, or that lost its key, enrols as a new machine after `pokegosu auth logout`, and the old one keeps the history it earned.
 - A machine with no browser can be approved from anywhere: the code is all a person carries.
 
@@ -91,8 +93,8 @@ Settings live in `~/.config/pokegosu/config.json`, readable only by you; `POKEGO
 
 ## Tests
 
-| What                                  | How                                                      |
-| ------------------------------------- | -------------------------------------------------------- |
-| Unit tests                            | `moon run cli:test`                                      |
-| The libraries it is built from        | `moon run go-auth:test go-coder:test`                    |
-| The parsers, against the shared cases | `moon run coder-scan-claude-code:go coder-scan-codex:go` |
+| What                                  | How                                                                                |
+| ------------------------------------- | ---------------------------------------------------------------------------------- |
+| Unit tests                            | `moon run cli:test`                                                                |
+| The libraries it is built from        | `moon run go-auth:test go-coder:test`                                              |
+| The parsers, against the shared cases | `moon run coder-scan-claude-code:go coder-scan-codex:go coder-scan-antigravity:go` |

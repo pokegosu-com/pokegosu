@@ -8,8 +8,8 @@
 // nothing new to send, and nothing runs.
 //
 // An agent here is one whose logs coder can read; a hook on an agent coder
-// cannot read would sync nothing. Claude Code and Codex are the ones there
-// are.
+// cannot read would sync nothing. Claude Code, Codex and Antigravity are the
+// ones there are.
 package hooks
 
 import "fmt"
@@ -56,7 +56,7 @@ type Agent interface {
 }
 
 // Agents is every agent hooks can be installed in.
-var Agents = []Agent{claudeCode, codex}
+var Agents = []Agent{claudeCode, codex, antigravity}
 
 // Find returns the agent with this ID.
 func Find(id string) (Agent, error) {

@@ -28,6 +28,9 @@ import (
 // then count twice. Codex copies a log only by compressing or archiving it,
 // and a parser change is rare, so the two have to meet for this to happen.
 //
+// Antigravity is kept too: a person deletes a conversation, database and
+// all, and what it spent was still spent. Its calls carry ids of their own.
+//
 // It describes this machine's logs, not any server, so it is not thrown
 // away when the machine is enrolled again.
 type Messages struct {
@@ -35,7 +38,7 @@ type Messages struct {
 }
 
 // KeptProviders are the providers whose messages are kept.
-var KeptProviders = map[string]bool{"claude_code": true, "codex": true}
+var KeptProviders = map[string]bool{"claude_code": true, "codex": true, "antigravity": true}
 
 // MessagesPath returns the record, beside the settings.
 func MessagesPath(settingsPath string) string {
