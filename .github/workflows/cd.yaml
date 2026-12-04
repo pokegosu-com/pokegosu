@@ -48,7 +48,7 @@ jobs:
   # and Connection Pooling read. `supabase link` is never run, so the API Key
   # Secrets it asks for are not granted. A token's access cannot be changed
   # once made, only remade, and
-  # `supabase db push --project-ref <ref> --dry-run` finds a missing
+  # `supabase db push --remote=<ref> --dry-run` finds a missing
   # permission before a tag does.
   #
   # Reaching one project, it need not be short-lived: make it in the Supabase
@@ -71,7 +71,7 @@ jobs:
           dirname "$(moon bin node)" >> "$GITHUB_PATH"
           dirname "$(moon bin pnpm)" >> "$GITHUB_PATH"
       - run: 'pnpm install --frozen-lockfile'
-      - run: 'pnpm exec supabase db push --project-ref "$SUPABASE_PROJECT_REF" --yes'
+      - run: 'pnpm exec supabase db push --remote="$SUPABASE_PROJECT_REF" --yes'
         env:
           SUPABASE_ACCESS_TOKEN: '${{ secrets.SUPABASE_ACCESS_TOKEN }}'
           SUPABASE_PROJECT_REF: '${{ vars.SUPABASE_PROJECT_REF }}'
@@ -150,7 +150,7 @@ jobs:
           dirname "$(moon bin node)" >> "$GITHUB_PATH"
           dirname "$(moon bin pnpm)" >> "$GITHUB_PATH"
       - run: 'pnpm install --frozen-lockfile'
-      - run: 'pnpm exec supabase functions deploy --project-ref "$SUPABASE_PROJECT_REF" --use-api'
+      - run: 'pnpm exec supabase functions deploy --remote="$SUPABASE_PROJECT_REF" --use-api --yes'
         env:
           SUPABASE_ACCESS_TOKEN: '${{ secrets.SUPABASE_ACCESS_TOKEN }}'
           SUPABASE_PROJECT_REF: '${{ vars.SUPABASE_PROJECT_REF }}'
