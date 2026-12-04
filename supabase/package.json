@@ -3,6 +3,6 @@
   "version": "0.0.0",
   "private": true,
   "devDependencies": {
-    "supabase": "^2.117.0"
+    "supabase": "^3.5.0"
   }
 }

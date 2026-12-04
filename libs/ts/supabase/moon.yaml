@@ -12,6 +12,6 @@ tasks:
   types:
     description: 'Regenerate database types from the local database'
     script: >-
-      supabase gen types typescript --local > src/database.types.ts
+      supabase gen types typescript > src/database.types.ts
       && prettier --write src/database.types.ts
     preset: 'utility'
