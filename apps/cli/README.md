@@ -16,7 +16,7 @@ The script asks which `pokegosu` is installed and which GitHub release is the ne
 
 To do it by hand, download `pokegosu_<os>_<arch>.tar.gz` from a [release](https://github.com/pokegosu-com/pokegosu/releases), check it against `checksums.txt`, and put the `pokegosu` inside it on your `PATH`.
 
-From source, with Go 1.24:
+From source, with Go 1.27:
 
 ```sh
 go install github.com/pokegosu-com/pokegosu/apps/cli/cmd/pokegosu@latest
