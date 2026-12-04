@@ -2,7 +2,7 @@
 
 Raise Pokémon with the tokens your coding agent spends.
 
-PokeGosu Coder counts the tokens your coding agent uses on every machine you work on, and turns them into experience for your Pokémon. Work on a laptop, a server and a container, and it all goes to the same box. It reads Claude Code and Codex.
+PokeGosu Coder counts the tokens your coding agent uses on every machine you work on, and turns them into experience for your Pokémon. Work on a laptop, a server and a container, and it all goes to the same box. It reads Claude Code, Codex and Antigravity.
 
 The hours you code earn points too. You earn some yourself, and Pokémon of Lv.50 and up earn more on requests from other Pokémon, the more the better their types would hit the one asking. Now and then the one asking is shiny: its request is done in half the time and pays as much. Points buy evolution items and regional eggs in the shop, and, once, a Shiny Charm, which doubles the odds that the eggs you get from then on are shiny.
 
@@ -17,7 +17,7 @@ Sign in at [pokegosu.com](https://pokegosu.com). Then, on each machine you code 
 ```sh
 curl -fsSL https://pokegosu.com/install-cli.sh | sh
 pokegosu auth login
-pokegosu coder hook install claude-code   # or codex, or both
+pokegosu coder hook install claude-code   # and/or codex, antigravity
 ```
 
 From then on, every session on that machine reports as it goes, and [coder.pokegosu.com](https://coder.pokegosu.com) is where you play. Codex asks you to trust its hooks the next time it starts; they run once you do. To see what a machine would send without sending it, run `pokegosu coder scan`.

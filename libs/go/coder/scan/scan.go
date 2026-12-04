@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/pokegosu-com/pokegosu/libs/go/coder/provider"
+	"github.com/pokegosu-com/pokegosu/libs/go/coder/provider/antigravity"
 	"github.com/pokegosu-com/pokegosu/libs/go/coder/provider/claudecode"
 	"github.com/pokegosu-com/pokegosu/libs/go/coder/provider/codex"
 	"github.com/pokegosu-com/pokegosu/libs/go/coder/usage"
@@ -21,7 +22,7 @@ import (
 
 // Providers returns every provider the client knows how to read.
 func Providers() []provider.Provider {
-	return []provider.Provider{claudecode.New(), codex.New()}
+	return []provider.Provider{claudecode.New(), codex.New(), antigravity.New()}
 }
 
 // Options configures a scan.
@@ -41,7 +42,8 @@ type Options struct {
 	// Kept is what an earlier scan read, from Result.Records. A message in it
 	// counts again only when every file it was read from is gone and no log
 	// read now holds it: agents delete their own logs (Claude Code after
-	// thirty days, Codex by compressing them), and the usage still happened.
+	// thirty days, Codex by compressing them, Antigravity when a person
+	// deletes a conversation), and the usage still happened.
 	// A message whose file is still there is as that file says, so a count a
 	// newer parser corrects can fall.
 	Kept []usage.Record

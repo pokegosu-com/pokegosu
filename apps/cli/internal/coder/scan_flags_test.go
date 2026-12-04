@@ -31,7 +31,7 @@ func TestSelectProviders(t *testing.T) {
 		if err == nil {
 			t.Fatal("selectProviders succeeded, want an error naming the known providers")
 		}
-		for _, want := range []string{"claude_code", "codex"} {
+		for _, want := range []string{"claude_code", "codex", "antigravity"} {
 			if !contains(err.Error(), want) {
 				t.Errorf("error = %q, want it to list %q", err, want)
 			}

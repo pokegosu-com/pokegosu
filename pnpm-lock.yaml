@@ -526,6 +526,12 @@ importers:
         specifier: ^3.5.0
         version: 3.5.0
 
+  tests/coder-scan-antigravity:
+    devDependencies:
+      bats:
+        specifier: ^1.13.0
+        version: 1.13.0
+
   tests/coder-scan-claude-code:
     devDependencies:
       bats:
