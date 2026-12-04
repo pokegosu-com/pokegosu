@@ -207,18 +207,22 @@ function familyMembers() {
   )
 }
 
-/** Every number the pokedex lists, each built as a file. */
-export async function generateStaticParams({ params }: { params: { dex: string } }) {
+/**
+ * Every number every pokedex lists, each built as a file. Each comes with its
+ * pokedex: as in Next.js, params reach a page only from a layout above it,
+ * never from the [dex] page beside it.
+ */
+export async function generateStaticParams() {
   const rows = await every((from, to) =>
     pokedex()
       .from('pokedex_entries')
-      .select('number')
-      .eq('dex', params.dex)
+      .select('dex, number')
       .eq('is_default', true)
+      .order('dex')
       .order('number')
       .range(from, to),
   )
-  return rows.map(({ number }) => ({ number: String(number) }))
+  return rows.map(({ dex, number }) => ({ dex, number: String(number) }))
 }
 
 export default async function Entry({ params }: PageProps<'/[dex]/[number]'>) {
