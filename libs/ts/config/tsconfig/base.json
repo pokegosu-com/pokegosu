@@ -9,6 +9,9 @@
     "isolatedModules": true,
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,
+    // Since TypeScript 6 no @types package loads unless listed. Node's give
+    // process.env and fetch to code that runs at build time or in Workers.
+    "types": ["node"],
     "strict": true,
     "noEmit": true
   }
