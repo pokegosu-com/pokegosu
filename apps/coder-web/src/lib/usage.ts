@@ -2,12 +2,21 @@ import { createClient } from '@pokegosu/supabase/client'
 
 type ByProvider = Record<string, number>
 
+/** A coding agent, with the colour it is always drawn in, one per theme. */
+export type Provider = {
+  provider: string
+  display_name: string
+  light_color: string
+  dark_color: string
+  tokens: number
+}
+
 /** What the usage function answers with. */
 export type Usage = {
   from: string
   to: string
   total: string
-  providers: { provider: string; display_name: string; tokens: number }[]
+  providers: Provider[]
   devices: {
     device_id: string
     /** Null once the machine is deleted: its tokens still count, its name is gone. */
@@ -51,17 +60,16 @@ export async function loadUsage(start: Date, now: Date): Promise<Usage> {
 }
 
 /**
- * Each coding agent's colour. Claude Code keeps its own; the next agents take
- * the numbered ones in the order the legend lists them.
+ * Each coding agent's colour, kept with the agent on the server so that every
+ * agent has one and it never changes with the range. `light-dark()` follows
+ * the `color-scheme` theme.css sets for a dark reader.
  */
-export function providerColors(providers: { provider: string }[]): Map<string, string> {
-  const colors = new Map<string, string>()
-  let next = 2
-  for (const { provider } of providers) {
-    if (provider === 'claude_code') colors.set(provider, 'var(--provider-claude-code)')
-    else colors.set(provider, `var(--provider-${Math.min(next++, 3)})`)
-  }
-  return colors
+export function providerColors(
+  providers: Pick<Provider, 'provider' | 'light_color' | 'dark_color'>[],
+): Map<string, string> {
+  return new Map(
+    providers.map((p) => [p.provider, `light-dark(${p.light_color}, ${p.dark_color})`]),
+  )
 }
 
 /** The hours of one day, 0 to 23 on the reader's clock, split by provider. */

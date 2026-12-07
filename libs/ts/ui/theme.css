@@ -37,11 +37,6 @@
   /* A render turned to its outline in ink, as it evolves or hatches. */
   --silhouette: brightness(0);
 
-  /* Coding agents in usage charts, told apart by lightness as well as hue. */
-  --provider-claude-code: oklch(0.64 0.15 45);
-  --provider-2: oklch(0.5 0.09 195);
-  --provider-3: oklch(0.78 0.12 95);
-
   /* A type's colour is only ever a dot beside its name. */
   --type-normal: oklch(0.68 0.03 100);
   --type-fire: oklch(0.66 0.19 40);
@@ -74,10 +69,6 @@
     --line-strong: oklch(0.5 0 0);
     --danger: oklch(0.76 0.13 25);
     --danger-surface: oklch(0.27 0.06 25);
-
-    --provider-claude-code: oklch(0.72 0.14 45);
-    --provider-2: oklch(0.72 0.1 195);
-    --provider-3: oklch(0.55 0.1 95);
 
     /* The darker types would vanish on the dark ground. */
     --type-water: oklch(0.7 0.14 250);
@@ -112,9 +103,6 @@
   --color-ribbon-surface: var(--ribbon-surface);
   --color-sparkle: var(--sparkle);
   --color-shiny-surface: var(--shiny-surface);
-  --color-provider-claude-code: var(--provider-claude-code);
-  --color-provider-2: var(--provider-2);
-  --color-provider-3: var(--provider-3);
 
   /* Loaded by <Fonts /> in each app's layout. */
   --font-sans: 'IBM Plex Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
