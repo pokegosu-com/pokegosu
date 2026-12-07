@@ -38,10 +38,11 @@ The apps are in Korean. Write the way the games talk to a trainer: plainly and b
 | `ribbon-surface`           | Behind a ribbon's name.                                                                               |
 | `sparkle`                  | The sparkles around a shiny Pokémon's artwork as it hops, and around a shiny client's sprite.         |
 | `shiny-surface`            | Behind a request from a shiny client.                                                                 |
-| `provider-*`               | Each coding agent in usage charts, always with a legend naming it.                                    |
 | `type-*`                   | A type's colour, only ever as the dot beside its name.                                                |
 
 Every colour has a dark value, chosen by `prefers-color-scheme`. Text holds 4.5:1 on its ground in both themes; `mark-blue` falls short on white and is kept as the games have it, so a mark always carries its state in its `aria-label` as well.
+
+A coding agent's colour is not a token. Each agent keeps its own, a light and a dark value, in `public.providers`, which will not take an agent without them, so an agent is drawn in the same colour on every chart and in every range. The colour comes from the agent's logo, holds 3:1 on `surface` in its theme, and stays apart from every other agent's to a colour-blind reader. A usage chart always names its agents in a legend.
 
 ## Type
 

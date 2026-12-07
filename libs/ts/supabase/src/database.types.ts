@@ -1514,16 +1514,22 @@ export type Database = {
       }
       providers: {
         Row: {
+          dark_color: string
           display_name: string
           id: string
+          light_color: string
         }
         Insert: {
+          dark_color: string
           display_name: string
           id: string
+          light_color: string
         }
         Update: {
+          dark_color?: string
           display_name?: string
           id?: string
+          light_color?: string
         }
         Relationships: []
       }

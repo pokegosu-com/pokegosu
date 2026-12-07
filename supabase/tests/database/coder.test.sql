@@ -11,7 +11,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = extensions, public;
 
-select plan(18);
+select plan(20);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'a@test.local'),
@@ -107,7 +107,8 @@ select pg_temp.as_person('00000000-0000-0000-0000-00000000000a');
 select is(
   public.usage('2026-09-12T00:00:00Z', '2026-09-13T00:00:00Z'),
   '{"from": "2026-09-12T00:00:00Z", "to": "2026-09-13T00:00:00Z", "total": "3206007",
-    "providers": [{"provider": "claude_code", "display_name": "Claude Code", "tokens": 3206007}],
+    "providers": [{"provider": "claude_code", "display_name": "Claude Code",
+                   "light_color": "oklch(0.67 0.13 39)", "dark_color": "oklch(0.67 0.13 39)", "tokens": 3206007}],
     "devices": [{"device_id": "11111111-1111-1111-1111-111111111111", "device_name": null, "tokens": 3206007,
                  "providers": {"claude_code": 3206007}}],
     "hours": [{"hour_bucket": "2026-09-12T13:00:00Z", "tokens": 6000, "providers": {"claude_code": 6000}},
@@ -118,7 +119,15 @@ select is(
 -- A second agent, written straight into the ledger: ingest is not what is
 -- under test here.
 reset role;
-insert into public.providers (id, display_name) values ('other_agent', 'Other Agent');
+select throws_ok(
+  $$ insert into public.providers (id, display_name) values ('no_colour', 'No Colour') $$,
+  '23502', null, 'an agent cannot be added without its colours');
+select throws_ok(
+  $$ insert into public.providers (id, display_name, light_color, dark_color)
+     values ('blank_colour', 'Blank Colour', '', 'oklch(0.7 0.1 300)') $$,
+  '23514', null, 'an agent''s colour has to be one CSS can draw');
+insert into public.providers (id, display_name, light_color, dark_color)
+  values ('other_agent', 'Other Agent', 'oklch(0.5 0.1 300)', 'oklch(0.7 0.1 300)');
 insert into public.usage_rollups (user_id, device_id, provider, hour_bucket, tokens) values
   ('00000000-0000-0000-0000-00000000000a', '11111111-1111-1111-1111-111111111111', 'other_agent',
    '2026-09-12T14:00:00Z', 4000000);
@@ -126,13 +135,15 @@ select pg_temp.as_person('00000000-0000-0000-0000-00000000000a');
 select is(
   public.usage('2026-09-12T14:00:00Z', '2026-09-12T15:00:00Z') - 'from' - 'to',
   '{"total": "7200000",
-    "providers": [{"provider": "other_agent", "display_name": "Other Agent", "tokens": 4000000},
-                  {"provider": "claude_code", "display_name": "Claude Code", "tokens": 3200000}],
+    "providers": [{"provider": "other_agent", "display_name": "Other Agent",
+                   "light_color": "oklch(0.5 0.1 300)", "dark_color": "oklch(0.7 0.1 300)", "tokens": 4000000},
+                  {"provider": "claude_code", "display_name": "Claude Code",
+                   "light_color": "oklch(0.67 0.13 39)", "dark_color": "oklch(0.67 0.13 39)", "tokens": 3200000}],
     "devices": [{"device_id": "11111111-1111-1111-1111-111111111111", "device_name": null, "tokens": 7200000,
                  "providers": {"claude_code": 3200000, "other_agent": 4000000}}],
     "hours": [{"hour_bucket": "2026-09-12T14:00:00Z", "tokens": 7200000,
                "providers": {"claude_code": 3200000, "other_agent": 4000000}}]}'::jsonb,
-  'each sum is split by coding agent, busiest agent first');
+  'each sum is split by coding agent, busiest agent first, each with its own colours');
 
 select is(
   public.usage('2026-09-12T00:00:00Z', '2026-09-13T00:00:00Z') ->> 'total', '7206007',
