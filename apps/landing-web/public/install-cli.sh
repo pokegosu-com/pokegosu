@@ -6,9 +6,11 @@
 # It asks which pokegosu is installed and which release is the newest, and
 # downloads only when they differ. It picks the build for this machine, checks
 # it against the release's checksums, and puts it in ~/.local/bin, so no sudo
-# is needed. Running it again updates pokegosu in place.
+# is needed. Running it again updates pokegosu in place, and so does pokegosu
+# by itself, at most once an hour.
 #
-#   POKEGOSU_VERSION      a release tag such as v0.2.0, instead of the newest
+#   POKEGOSU_VERSION      a release tag such as v0.2.0, instead of the newest;
+#                         set POKEGOSU_NO_AUTO_UPDATE=1 too to stay there
 #   POKEGOSU_INSTALL_DIR  where the binary goes, instead of ~/.local/bin
 #
 # Everything is inside main, so a download cut short runs nothing.

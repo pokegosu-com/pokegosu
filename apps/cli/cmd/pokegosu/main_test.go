@@ -95,3 +95,33 @@ func TestGroupsShowTheirCommands(t *testing.T) {
 		}
 	}
 }
+
+// version, help and completion run without updating: install-cli.sh and an
+// update itself ask version which build is there, and the shell asks for
+// completions at every Tab.
+func TestWhichCommandsUpdate(t *testing.T) {
+	root := newRoot()
+	// cobra adds these as it runs; they are added here to be found.
+	root.InitDefaultHelpCmd()
+	root.InitDefaultCompletionCmd()
+
+	cases := map[string]bool{
+		"auth login":         true,
+		"auth status":        true,
+		"coder sync":         true,
+		"coder hook install": true,
+		"version":            false,
+		"help":               false,
+		"completion zsh":     false,
+	}
+	for path, want := range cases {
+		cmd, _, err := root.Find(strings.Fields(path))
+		if err != nil || cmd.CommandPath() != "pokegosu "+path {
+			t.Errorf("%q: found %q (err %v)", path, cmd.CommandPath(), err)
+			continue
+		}
+		if got := updates(cmd); got != want {
+			t.Errorf("%q updates = %v, want %v", path, got, want)
+		}
+	}
+}
