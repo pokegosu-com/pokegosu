@@ -14,6 +14,8 @@ curl -fsSL https://pokegosu.com/install-cli.sh | sh
 
 The script asks which `pokegosu` is installed and which GitHub release is the newest, and downloads only when they differ. It picks the build for this machine, checks it against the release's `checksums.txt`, and puts it in `~/.local/bin`, so no sudo is needed. It says so when that directory is not on your `PATH`. `POKEGOSU_VERSION=v0.2.0` installs a given release instead, and `POKEGOSU_INSTALL_DIR` puts the binary somewhere else. Running it again updates `pokegosu` in place, or says it is already up to date. [Read the script](https://pokegosu.com/install-cli.sh) before you pipe it to `sh`, if you like.
 
+After that, `pokegosu` keeps itself up to date. Every command, the hooks' sync included, first asks GitHub whether a newer release is out, at most once an hour. `version`, `help` and `completion` do not, since scripts and the shell ask them for an answer at once. If one is, it downloads the build for this machine, checks it against the release's `checksums.txt` as the script does, makes sure it runs and says it is that release, moves it over itself, and runs the command as the new release. It says so on stderr, since stdout is what the hooks log. A build that is not a release, such as one from source that says `dev`, is left alone. `POKEGOSU_NO_AUTO_UPDATE=1` turns updating off, for a machine kept at one `POKEGOSU_VERSION`. A directory you cannot write to, such as one only root can, cannot be updated; `pokegosu` says so once an hour.
+
 To do it by hand, download `pokegosu_<os>_<arch>.tar.gz` from a [release](https://github.com/pokegosu-com/pokegosu/releases), check it against `checksums.txt`, and put the `pokegosu` inside it on your `PATH`.
 
 From source, with Go 1.27:
