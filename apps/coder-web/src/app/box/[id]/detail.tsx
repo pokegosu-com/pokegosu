@@ -20,6 +20,7 @@ import {
   usableItems,
   type Curve,
   type Egg,
+  type Item,
   type Named,
   type Pokemon,
 } from '@/lib/game'
@@ -139,6 +140,23 @@ function Records({
   )
 }
 
+/** The ball a Pokémon or an egg is in, before its name, as the games show it. */
+function Ball({ ball }: { ball: Item }) {
+  const sprite = itemSpriteUrl(ball)
+  if (!sprite) return null
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- served by pokedex-web
+    <img
+      src={sprite}
+      alt={ko(ball)}
+      title={ko(ball)}
+      width={30}
+      height={30}
+      className="-mx-1.5 self-center [image-rendering:pixelated]"
+    />
+  )
+}
+
 function PokemonDetail({
   p,
   curve,
@@ -193,18 +211,7 @@ function PokemonDetail({
         <div className="flex min-w-0 flex-1 flex-col gap-3 self-stretch">
           {p.is_main && <p className="text-accent text-xs font-medium">파트너</p>}
           <p className="flex items-baseline gap-2">
-            {/* The ball it is in, before its name, as the games show it. */}
-            {itemSpriteUrl(p.ball) && (
-              // eslint-disable-next-line @next/next/no-img-element -- served by pokedex-web
-              <img
-                src={itemSpriteUrl(p.ball)}
-                alt={ko(p.ball)}
-                title={ko(p.ball)}
-                width={30}
-                height={30}
-                className="-mx-1.5 self-center [image-rendering:pixelated]"
-              />
-            )}
+            <Ball ball={p.ball} />
             {p.is_shiny && <span title="색이 다른 포켓몬">✨</span>}
             <span className="text-2xl font-semibold tracking-tight lg:text-3xl">{ko(p)}</span>
             <Gender gender={p.gender} />
@@ -436,7 +443,10 @@ function EggDetail({ egg, game, history }: { egg: Egg; game: Game; history: Hist
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-3 self-stretch">
           {egg.is_main && <p className="text-accent text-xs font-medium">파트너</p>}
-          <p className="text-2xl font-semibold tracking-tight lg:text-3xl">알</p>
+          <p className="flex items-baseline gap-2">
+            <Ball ball={egg.ball} />
+            <span className="text-2xl font-semibold tracking-tight lg:text-3xl">알</span>
+          </p>
           <p className="text-muted text-sm">{eggHint(egg)}</p>
           <div className="flex min-h-9.5 flex-wrap items-center gap-2">
             <span className="w-full lg:mr-4 lg:w-auto">
