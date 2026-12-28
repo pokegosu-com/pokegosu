@@ -3,8 +3,10 @@ layer: 'library'
 language: 'typescript'
 toolchains:
   default: 'node'
+# The scopes match package.json: moon adds to it any it finds missing there.
 dependsOn:
-  - 'ts-config'
+  - id: 'ts-config'
+    scope: 'development'
 
 tasks:
   # Reads the running database, not the migration files, so its result cannot
