@@ -6,9 +6,12 @@ toolchains:
   default: 'node'
 tags:
   - 'nextjs'
+# The scopes match package.json: moon adds to it any it finds missing there.
 dependsOn:
-  - 'ts-config'
-  - 'ts-ui'
+  - id: 'ts-config'
+    scope: 'development'
+  - id: 'ts-ui'
+    scope: 'development'
 
 env:
   PORT: '3000'
