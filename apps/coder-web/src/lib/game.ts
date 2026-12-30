@@ -30,6 +30,8 @@ export type Egg = {
   /** Tokens it has taken, and needs to hatch. */
   tokens: number
   tokens_needed: number
+  /** The ball it is in, which the Pokémon that hatches keeps. */
+  ball: Item
   is_main: boolean
   markings: number
 }

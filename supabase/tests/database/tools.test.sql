@@ -11,7 +11,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = extensions, public;
 
-select plan(38);
+select plan(40);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'a@test.local');
@@ -160,6 +160,15 @@ select is(public.companion_history(pg_temp.request_egg()) -> 'egg_from' ->> 'ko_
 select is(
   (select p -> 'ball' ->> 'id' from jsonb_array_elements(public.box() -> 'pokemon') p where (p ->> 'species_id')::int = 66),
   'poke-ball', 'a Pokémon from before is in a Poké Ball');
+
+select is(
+  (select e -> 'ball' ->> 'id' from jsonb_array_elements(public.box() -> 'eggs') e
+    where e ->> 'id' = pg_temp.request_egg()::text),
+  'ultra-ball', 'the egg says which ball it is in');
+select is(
+  (select jsonb_agg(distinct e -> 'ball' ->> 'id') from jsonb_array_elements(public.box() -> 'eggs') e
+    where e ->> 'id' <> pg_temp.request_egg()::text),
+  '["poke-ball"]'::jsonb, 'and any other egg is in a Poké Ball');
 
 -- Hatched, the Pokémon keeps the ball and the shininess.
 reset role;
