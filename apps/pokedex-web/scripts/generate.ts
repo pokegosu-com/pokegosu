@@ -289,6 +289,15 @@ const MEGA = /-mega(?:-([xyz]))?$/
 const LANGUAGES = ['ko', 'en']
 
 /**
+ * The Legends games, as PokéAPI names their versions and version groups. They
+ * stand beside the main line, which runs from Sword and Shield to Scarlet and
+ * Violet, and change how some Pokémon evolve for themselves alone: a Linking
+ * Cord for Gengar in Legends: Arceus. So the newest way and the newest entry
+ * are the main line's, and one of theirs only where there is no other.
+ */
+const LEGENDS = new Set(['legends-arceus', 'legends-za', 'mega-dimension'])
+
+/**
  * The pokedexes kept, with the names PokéAPI lacks in Korean, and which game's
  * entry each prefers, first found wins; with none of them, the newest entry.
  */
@@ -301,15 +310,20 @@ const POKEDEXES: Record<
     appended?: number[]
   }
 > = {
-  national: { apiId: 1, names: { ko: '전국도감', en: 'National Pokédex' }, versions: [] },
+  // Scarlet and Violet's, then Sword and Shield's, ahead of Brilliant Diamond
+  // and Shining Pearl, remakes that came between the two.
+  national: {
+    apiId: 1,
+    names: { ko: '전국도감', en: 'National Pokédex' },
+    versions: ['violet', 'scarlet', 'shield', 'sword'],
+  },
   kanto: {
     apiId: 2,
     names: { ko: '관동도감', en: 'Kanto Pokédex' },
     versions: ['lets-go-pikachu', 'lets-go-eevee', 'firered', 'leafgreen', 'yellow', 'red', 'blue'],
   },
   // Gold, Silver and Crystal's, not HeartGold and SoulSilver's, which lists
-  // Generation IV species too. None of these games has Korean entries in
-  // PokéAPI, so Korean falls back to the newest.
+  // Generation IV species too.
   johto: {
     apiId: 3,
     names: { ko: '성도도감', en: 'Johto Pokédex' },
@@ -401,7 +415,7 @@ const POKEDEXES: Record<
 
 const MANIFEST = fileURLToPath(new URL('../sprites.json', import.meta.url))
 const MIGRATION = fileURLToPath(
-  new URL('../../../supabase/migrations/20261021120000_pokedex_data.sql', import.meta.url),
+  new URL('../../../supabase/migrations/20261231160000_pokedex_data.sql', import.meta.url),
 )
 
 type Named = { name: string; url: string }
@@ -779,15 +793,14 @@ const TRIGGER_KO_NAMES: Record<string, string> = {
 }
 
 /**
- * PokéAPI names locations in English only, and only those an evolution in a
- * kept game asks for are needed.
+ * Locations PokéAPI names in English only. It has Korean names for some, as
+ * Mount Lanakila, and only those an evolution in a kept game asks for are
+ * needed.
  */
 const LOCATION_KO_NAMES: Record<string, string> = {
   'mt-coronet': '천관산',
   'eterna-forest': '영원의숲',
   'sinnoh-route-217': '217번도로',
-  'vast-poni-canyon': '포니대협곡',
-  'mount-lanakila': '라나키라마운틴',
   'dusty-bowl': '모래먼지구덩이',
 }
 
@@ -973,6 +986,7 @@ const NEWEST_IN: Record<string, { trigger: string; versionGroup: string }> = {
  * Of a form's own ways, the newest game's, which the national pokedex shows:
  * a Thunder Stone for Magnezone, not Diamond and Pearl's Mt. Coronet. Of two
  * in one game, as Sun and Moon's two places for Vikavolt, the first.
+ * A Legends game's counts as older than any other: see LEGENDS.
  */
 function newestWay(
   ways: EvolutionDetail[],
@@ -985,7 +999,7 @@ function newestWay(
       newest && d.trigger.name === newest.trigger
         ? newest.versionGroup
         : (d.version_group as Named | null | undefined)?.name
-    return group ? (order.get(group) ?? -1) : -1
+    return group && !LEGENDS.has(group) ? (order.get(group) ?? -1) : -1
   }
   return ways.reduce<EvolutionDetail | undefined>(
     (best, d) => (best === undefined || orderOf(d) > orderOf(best) ? d : best),
@@ -1026,10 +1040,11 @@ async function nameMove(move: string) {
 
 async function nameLocation(location: string) {
   if (locations.has(location)) return
-  const ko = LOCATION_KO_NAMES[location]
-  if (!ko) throw new Error(`no Korean name for the location ${location}`)
   const fetched = await get<{ names: ({ name: string } & Localised)[] }>(`location/${location}`)
-  locations.set(location, { ...localise(fetched.names, (n) => n.name), ko })
+  const names = localise(fetched.names, (n) => n.name)
+  const ko = LOCATION_KO_NAMES[location] ?? names.ko
+  if (!ko) throw new Error(`no Korean name for the location ${location}`)
+  locations.set(location, { ...names, ko })
 }
 
 async function nameRegion(region: string) {
@@ -1244,15 +1259,29 @@ async function writtenBefore(): Promise<Set<string>> {
     )) {
       for (const row of values.split(/,\n(?=  \()/)) written.add(`${head}\n${row}`)
     }
+    // One deleted since is not there, should it come back the same.
+    for (const [, list] of text.matchAll(
+      /^delete from public\.pokedex_latest_evolutions where species_id in \(([^)]*)\);/gm,
+    )) {
+      for (const id of list.split(', ')) {
+        for (const row of written) {
+          if (
+            row.startsWith('insert into public.pokedex_latest_evolutions ') &&
+            row.includes(`\n  (${id}, `)
+          )
+            written.delete(row)
+        }
+      }
+    }
   }
   return written
 }
 
 /**
- * Every pokedex_species id the earlier generated migrations wrote and did not
- * delete after.
+ * Every id the earlier generated migrations wrote to a table, in its first
+ * column, and did not delete after.
  */
-async function speciesBefore(): Promise<Set<number>> {
+async function idsBefore(table: string): Promise<Set<number>> {
   const dir = new URL('./', `file://${MIGRATION}`)
   const earlier = (await readdir(dir))
     .filter((f) => f.endsWith('_pokedex_data.sql') && f < MIGRATION.split('/').pop()!)
@@ -1261,12 +1290,12 @@ async function speciesBefore(): Promise<Set<number>> {
   for (const file of earlier) {
     const text = await readFile(new URL(file, dir), 'utf8')
     for (const [, values] of text.matchAll(
-      /^insert into public\.pokedex_species .*? values\n([\s\S]*?)\non conflict/gm,
+      new RegExp(`^insert into public\\.${table} .*? values\\n([\\s\\S]*?)\\non conflict`, 'gm'),
     )) {
       for (const [, id] of values.matchAll(/^  \((\d+), /gm)) ids.add(Number(id))
     }
     for (const [, list] of text.matchAll(
-      /^delete from public\.pokedex_species where id in \(([^)]*)\);/gm,
+      new RegExp(`^delete from public\\.${table} where \\w+ in \\(([^)]*)\\);`, 'gm'),
     )) {
       for (const id of list.split(', ')) ids.delete(Number(id))
     }
@@ -1595,6 +1624,7 @@ async function main() {
         (f) => prose(f.flavor_text),
         (matching) =>
           versions.map((v) => matching.find((f) => f.version.name === v)).find(Boolean) ??
+          matching.filter((f) => !LEGENDS.has(f.version.name)).at(-1) ??
           matching.at(-1),
       )
       // A regional form is named for its region, as raichu-alola is, and each
@@ -1732,7 +1762,15 @@ async function main() {
   // first. Nobody can have one: an egg hatches no such form, and none is a
   // stage a Pokémon evolves into.
   const keptIds = new Set(rows.map((r) => r.id))
-  const gone = [...(await speciesBefore())].filter((id) => !keptIds.has(id)).sort((a, b) => a - b)
+  const gone = [...(await idsBefore('pokedex_species'))]
+    .filter((id) => !keptIds.has(id))
+    .sort((a, b) => a - b)
+  // A form whose newest way is its oldest again loses its row.
+  const newer = ordered.filter((r) => r.newestEvolution && r.newestEvolution.id !== r.evolution!.id)
+  const newerIds = new Set(newer.map((r) => r.id))
+  const noLongerNewer = [...(await idsBefore('pokedex_latest_evolutions'))]
+    .filter((id) => !newerIds.has(id))
+    .sort((a, b) => a - b)
   const out = [
     '-- Generated by apps/pokedex-web/scripts/generate.ts from PokéAPI. Do not edit;',
     '-- change the script and run it again.',
@@ -1941,10 +1979,14 @@ async function main() {
       'pokedex_latest_evolutions',
       ['species_id', 'evolution_method'],
       ['species_id'],
-      ordered
-        .filter((r) => r.newestEvolution && r.newestEvolution.id !== r.evolution!.id)
-        .map((r) => `  (${r.id}, ${sql(r.newestEvolution!.id)})`),
+      newer.map((r) => `  (${r.id}, ${sql(r.newestEvolution!.id)})`),
     ),
+    ...(noLongerNewer.length === 0
+      ? []
+      : [
+          `delete from public.pokedex_latest_evolutions where species_id in (${noLongerNewer.join(', ')});`,
+          '',
+        ]),
     ...upsert(
       written,
       'pokedex_kinds',

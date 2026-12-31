@@ -292,8 +292,8 @@ export default async function Entry({ params }: PageProps<'/[dex]/[number]'>) {
     form.evolves_from_id !== null &&
     speciesOf.get(form.evolves_from_id) === form.form_of
 
-  // The national pokedex shows the newest games' way, a Thunder Stone for
-  // Magnezone; a regional one, the oldest's, Mt. Coronet.
+  // The national pokedex shows the main line's newest games' way, a Thunder
+  // Stone for Magnezone; a regional one, the oldest's, Mt. Coronet.
   const methodOf = (f: (typeof everyMember)[number]) =>
     (dex === 'national' ? f.latest?.method : null) ?? f.method
 
