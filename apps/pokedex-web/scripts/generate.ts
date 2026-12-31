@@ -726,6 +726,8 @@ const GAME_ITEMS = [
   'great-ball',
   'ultra-ball',
   'moomoo-milk',
+  // A ball the shop does not sell: it comes from handing over the others.
+  'master-ball',
 ]
 
 /**

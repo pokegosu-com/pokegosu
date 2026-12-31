@@ -233,6 +233,11 @@
       "sha256": "2ad46694163bf0f7239eff1403e9c815246d31bd006e23bdc8767d5327163a71"
     },
     {
+      "path": "sprites/items/master-ball.png",
+      "source": "https://raw.githubusercontent.com/PokeAPI/sprites/a13b1f4ccd77f35fd1370d2db5f0051221e9683f/sprites/items/master-ball.png",
+      "sha256": "a702e5700d83d28cfbdefeb4cdb70e7ec82a4903133355b87fbac5cae4c98c9e"
+    },
+    {
       "path": "sprites/items/mawilite.png",
       "source": "https://raw.githubusercontent.com/PokeAPI/sprites/a13b1f4ccd77f35fd1370d2db5f0051221e9683f/sprites/items/mawilite.png",
       "sha256": "0cd8f95368091c38f2ed19478474a5a7a4601e9516dabed40a4b8cf907c70565"
