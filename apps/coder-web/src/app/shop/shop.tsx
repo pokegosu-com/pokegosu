@@ -11,6 +11,7 @@ import { eggSpriteUrl, itemSpriteUrl, ko, type Item, type Named } from '@/lib/ga
 
 import { ActionToasts } from '../game/action-toasts'
 import { useGame } from '../game/use-game'
+import { BuyDialog } from './buy-dialog'
 
 type ShopItem = {
   id: string
@@ -119,6 +120,8 @@ export function ShopView() {
   const game = useGame()
   const { box, busy, act } = game
   const shop = useShop()
+  // What the dialog is asking how many of.
+  const [asking, setAsking] = useState<ShopItem | null>(null)
   const failure = game.failure ?? shop.failure
 
   if (!box || !shop.items) {
@@ -174,8 +177,10 @@ export function ShopView() {
               name={ko(s.item!)}
               note={`${held(s.item!.id)}개 보유`}
               price={s.price}
-              disabled={busy || box.points < s.price}
-              onBuy={() => act({ fn: 'buy', shop_item_id: s.id })}
+              // Asking changes nothing, so it need not wait on the server, and
+              // the button can take the focus back as the dialog closes.
+              disabled={box.points < s.price}
+              onBuy={() => setAsking(s)}
             />
           ))}
         </ul>
@@ -192,8 +197,10 @@ export function ShopView() {
               name={ko(s.item!)}
               note={`${held(s.item!.id)}개 보유`}
               price={s.price}
-              disabled={busy || box.points < s.price}
-              onBuy={() => act({ fn: 'buy', shop_item_id: s.id })}
+              // Asking changes nothing, so it need not wait on the server, and
+              // the button can take the focus back as the dialog closes.
+              disabled={box.points < s.price}
+              onBuy={() => setAsking(s)}
             />
           ))}
         </ul>
@@ -235,6 +242,22 @@ export function ShopView() {
           ))}
         </ul>
       </section>
+
+      {asking?.item && (
+        <BuyDialog
+          sprite={itemSpriteUrl(asking.item)}
+          name={ko(asking.item)}
+          held={held(asking.item.id)}
+          price={asking.price}
+          balance={box.points}
+          busy={busy}
+          failure={game.failure}
+          onBuy={async (quantity) =>
+            (await act({ fn: 'buy', shop_item_id: asking.id, quantity })) !== null
+          }
+          onClose={() => setAsking(null)}
+        />
+      )}
     </>
   )
 }

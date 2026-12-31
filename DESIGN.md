@@ -67,7 +67,7 @@ A coding agent's colour is not a token. Each agent keeps its own, a light and a 
 
 ## Shape
 
-- Radii: 4px for chips and ribbons, 6px for buttons, inputs and notices, 8px for cards and lists, full for bars and dots.
+- Radii: 4px for chips and ribbons, 6px for buttons, inputs and notices, 8px for cards, lists and dialogs, 16px for the top of a sheet, full for bars and dots.
 - Borders are 1px. The partner's card or tile takes `accent` for its outline; nothing else has a coloured border.
 
 ## States
@@ -112,6 +112,7 @@ Shared pieces live in `@pokegosu/ui`. Reach for them before drawing the same thi
 
 - The action the game is waiting for is the primary button; housekeeping, such as 파트너로, is quiet.
 - Nothing irreversible happens in one press. Retiring a device asks inside its row; a page never uses the browser's `confirm()`.
+- Buying a tool asks how many first, with what they come to and the points they leave, in a dialog in the middle of a wide screen and a sheet from the bottom on a phone. The number stops at what the points allow. It closes once they are bought. What is only ever bought singly, an egg or a Shiny Charm, is bought at once.
 - Buttons that come and go share a row with something that stays, such as a link or the marks, so the row keeps its height and the page does not move. Never hold the place with blank space.
 - A button disables while its request is out, and the page updates in place when it lands. What it did is said in a `Toast`, never in a line that pushes the page down. A failure is said under the buttons and leaves things as they were.
 - Buttons stay hidden while a level is still counting up, so nothing is pressed on a level the bar has not reached.
