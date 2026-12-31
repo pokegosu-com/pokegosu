@@ -5,7 +5,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = extensions, public;
 
-select plan(76);
+select plan(78);
 
 select is((select count(*)::int from public.pokedex_species where generation = 1 and form_of is null), 151,
   'every Generation I species has its default form');
@@ -136,6 +136,8 @@ select isnt(
   (select ko_description from public.pokedex_entries where dex = 'national' and number = 6 and is_default),
   (select ko_description from public.pokedex_entries where dex = 'kanto' and number = 6 and is_default),
   'each pokedex writes its own entry');
+select is((select count(*)::int from public.pokedex_entries where ko_description is null), 0,
+  'and every entry is written in Korean');
 
 select is(
   (select row(f.slug, m.trigger, m.level, m.item)::text
@@ -356,13 +358,18 @@ select is(
 select is(
   (select string_agg(s.slug || ':' || s.evolution_method || '>' || l.evolution_method, ' ' order by s.id)
      from public.pokedex_latest_evolutions l join public.pokedex_species s on s.id = l.species_id
-    where s.slug in ('magnezone', 'leafeon', 'sylveon', 'overqwil', 'milotic')),
+    where s.slug in ('magnezone', 'leafeon', 'sylveon', 'sneasler', 'milotic')),
   'milotic:level-up-beauty-170>trade-holding-prism-scale'
     || ' magnezone:level-up-at-mt-coronet>use-item-thunder-stone'
     || ' leafeon:level-up-at-eterna-forest>use-item-leaf-stone'
     || ' sylveon:level-up-knowing-fairy-move-affection-2>level-up-happiness-160-knowing-fairy-move'
-    || ' overqwil:level-up-knowing-barb-barrage>use-move-using-barb-barrage-20-times',
+    || ' sneasler:use-item-razor-claw-day>level-up-holding-razor-claw-day',
   'the newest games'' way stands beside the oldest''s, where the two differ');
+select is(
+  (select count(*)::int
+     from public.pokedex_latest_evolutions l join public.pokedex_species s on s.id = l.species_id
+    where s.slug in ('gengar', 'weavile', 'runerigus', 'overqwil')), 0,
+  'and the newest are the main line''s, not Legends: Arceus''s Linking Cord nor Legends: Z-A''s Barb Barrages');
 select is((select count(*)::int from public.pokedex_latest_evolutions l
              join public.pokedex_species s on s.id = l.species_id
             where l.evolution_method = s.evolution_method), 0,
