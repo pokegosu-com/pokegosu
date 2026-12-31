@@ -596,6 +596,7 @@ export type Database = {
           friendship_per_level: number
           friendship_per_partner_hour: number
           id: boolean
+          legendary_client_rarity: number
           milk_hours: number
           min_work_level: number
           points_per_hour: number
@@ -615,6 +616,7 @@ export type Database = {
           friendship_per_level: number
           friendship_per_partner_hour: number
           id?: boolean
+          legendary_client_rarity: number
           milk_hours: number
           min_work_level: number
           points_per_hour: number
@@ -634,6 +636,7 @@ export type Database = {
           friendship_per_level?: number
           friendship_per_partner_hour?: number
           id?: boolean
+          legendary_client_rarity?: number
           milk_hours?: number
           min_work_level?: number
           points_per_hour?: number
