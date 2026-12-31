@@ -11,7 +11,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = extensions, public;
 
-select plan(41);
+select plan(50);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'a@test.local');
@@ -219,6 +219,38 @@ select ok((select avg(public.client_gives_egg(130, 'great-ball')::int) from gene
 select ok((select avg(public.client_gives_egg(150, 'great-ball')::int) from generate_series(1, 100000))
             between 0.0185 and 0.024,
   'even for Mewtwo, at 3, where a Poké Ball gets 1.57% and a Great Ball 2.12%');
+
+
+-- ------------------------------------------------------------
+-- Several at once
+-- ------------------------------------------------------------
+create temporary table purse as
+select public.point_balance('00000000-0000-0000-0000-00000000000a') as points,
+       (select count(*) from public.coder_point_entries
+         where user_id = '00000000-0000-0000-0000-00000000000a' and reason = 'purchase') as purchases;
+grant select on purse to authenticated;
+select pg_temp.as_person();
+
+select is(public.buy('great-ball', 30), jsonb_build_object('outcome', 'bought', 'points', (select points from purse) - 22500),
+  'thirty Great Balls are bought at once, for thirty times the price');
+select is(pg_temp.bag('great-ball'), 30, 'and all go in the bag');
+select is(public.buy('great-ball') ->> 'outcome', 'bought', 'with no quantity said, one is bought');
+select is(pg_temp.bag('great-ball'), 31, 'and joins the rest');
+select is(public.buy('great-ball', 1000), '{"outcome": "not_enough_points"}'::jsonb,
+  'more than the points allow are not sold, not even some of them');
+select is(
+  (select jsonb_agg(distinct public.buy('great-ball', n)) from unnest(array[0, -5, null]) n),
+  '[{"outcome": "bad_quantity"}]'::jsonb, 'nor none, nor fewer');
+select is(public.buy('kanto-egg', 2) || public.buy('shiny-charm', 2), '{"outcome": "bad_quantity"}'::jsonb,
+  'an egg and a Shiny Charm are only bought singly');
+select is(pg_temp.bag('great-ball'), 31, 'and what is refused leaves the bag as it was');
+
+reset role;
+select is(
+  (select array[count(*) - (select purchases from purse), public.point_balance('00000000-0000-0000-0000-00000000000a')]
+     from public.coder_point_entries
+    where user_id = '00000000-0000-0000-0000-00000000000a' and reason = 'purchase'),
+  (select array[2, points - 23250] from purse), 'each purchase is one entry in the points, however many it was');
 
 select * from finish();
 rollback;
