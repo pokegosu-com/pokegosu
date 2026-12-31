@@ -4,7 +4,7 @@ Raise Pokémon with the tokens your coding agent spends.
 
 PokeGosu Coder counts the tokens your coding agent uses on every machine you work on, and turns them into experience for your Pokémon. Work on a laptop, a server and a container, and it all goes to the same box. It reads Claude Code, Codex and Antigravity.
 
-The hours you code earn points too. You earn some yourself, and Pokémon of Lv.50 and up earn more on requests from other Pokémon, the more the better their types would hit the one asking. Now and then the one asking is shiny: its request is done in half the time and pays as much. Points buy evolution items and regional eggs in the shop, and, once, a Shiny Charm, which doubles the odds that the eggs you get from then on are shiny.
+The hours you code earn points too. You earn some yourself, and Pokémon of Lv.50 and up earn more on requests from other Pokémon, the more the better their types would hit the one asking. Any Pokémon may ask, legendary and mythical ones less often than the rest. Now and then the one asking is shiny: its request is done in half the time and pays as much. Points buy evolution items and regional eggs in the shop, and, once, a Shiny Charm, which doubles the odds that the eggs you get from then on are shiny.
 
 Points also buy things to use up on requests. Moomoo Milk has the Pokémon on a request finish two hours sooner, for the same pay, so it is worth it where an hour pays well. A ball can be handed to the one asking whenever it is on the board: it may give back an egg in it, as often as the games would have it caught, holding the first Pokémon of its line, shiny if it is. The Pokémon that hatches keeps the ball.
 

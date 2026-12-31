@@ -11,7 +11,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = extensions, public;
 
-select plan(109);
+select plan(110);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'a@test.local');
@@ -375,6 +375,15 @@ select is(public.settle(pg_temp.workplace(5)), '{"outcome": "settled", "points":
 reset role;
 select is((select points from public.coder_point_entries where reason = 'family'), 320,
   'kept apart from the pay');
+
+
+-- ------------------------------------------------------------
+-- A legendary client: 94 of the 1,025, each a fifth as likely as another
+-- ------------------------------------------------------------
+select ok((select avg(coalesce(s.category in ('legendary', 'mythical'), false)::int)
+             from (select public.roll_client() as id from generate_series(1, 10000)) c
+             join public.pokedex_species s using (id)) between 0.013 and 0.027,
+  'a client is legendary or mythical about one time in 50');
 
 
 -- ------------------------------------------------------------
