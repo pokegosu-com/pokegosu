@@ -401,7 +401,7 @@ const POKEDEXES: Record<
 
 const MANIFEST = fileURLToPath(new URL('../sprites.json', import.meta.url))
 const MIGRATION = fileURLToPath(
-  new URL('../../../supabase/migrations/20261021120000_pokedex_data.sql', import.meta.url),
+  new URL('../../../supabase/migrations/20261231150000_pokedex_data.sql', import.meta.url),
 )
 
 type Named = { name: string; url: string }
@@ -712,6 +712,8 @@ const GAME_ITEMS = [
   'great-ball',
   'ultra-ball',
   'moomoo-milk',
+  // A ball the shop does not sell: it comes from handing over the others.
+  'master-ball',
 ]
 
 /**

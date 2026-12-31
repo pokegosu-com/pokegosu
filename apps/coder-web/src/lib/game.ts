@@ -19,6 +19,9 @@ export type Item = { id: string; sprite: string | null } & Named
 
 export type BagItem = Item & { quantity: number }
 
+/** A ball the shop sells, and how many were handed over since the last Master Ball. */
+export type Ball = BagItem & { used: number }
+
 /** An item's pixel sprite, served by pokedex-web. */
 export function itemSpriteUrl(item: Pick<Item, 'sprite'>): string | undefined {
   return item.sprite ? `${env.NEXT_PUBLIC_POKEDEX_URL}${item.sprite}` : undefined
@@ -225,9 +228,16 @@ export type Work =
         bonus_points: number
         /** The active hours one Moomoo Milk takes off a shift. */
         milk_hours: number
+        /** How many Poké Balls handed over bring a Master Ball. */
+        master_ball_every: number
       }
       /** What the bag holds to use up on requests; every ball, held or not. */
-      tools: { milk: BagItem; balls: BagItem[] }
+      tools: {
+        milk: BagItem
+        balls: Ball[]
+        /** Not sold, so apart from the rest; `filled` is how far the next one is, in Poké Balls. */
+        master_ball: BagItem & { filled: number }
+      }
       /** The person's own workplace: active hours since it opened, and how many are paid. */
       trainer: {
         /** Their display name, which a trainer with a handle always has. */

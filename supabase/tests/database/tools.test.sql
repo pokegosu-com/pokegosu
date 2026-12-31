@@ -11,7 +11,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = extensions, public;
 
-select plan(50);
+select plan(72);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'a@test.local');
@@ -251,6 +251,84 @@ select is(
      from public.coder_point_entries
     where user_id = '00000000-0000-0000-0000-00000000000a' and reason = 'purchase'),
   (select array[2, points - 23250] from purse), 'each purchase is one entry in the points, however many it was');
+
+
+-- ------------------------------------------------------------
+-- The Master Ball, and several balls at once
+--
+-- What a client does is random, so the balls are made ones that nobody gives
+-- an egg for, and later one that everybody does. This comes last, after the
+-- odds are tested.
+-- ------------------------------------------------------------
+select ok((select bool_and(public.client_gives_egg(s.id, 'master-ball'))
+             from public.pokedex_species s, generate_series(1, 200)
+            where s.capture_rate = (select min(capture_rate) from public.pokedex_species)),
+  'whoever is hardest to catch gives an egg for a Master Ball, every time');
+
+update public.coder_balls set catch_rate = catch_rate * 1e-12 where item_id in ('poke-ball', 'great-ball', 'ultra-ball');
+update public.coder_workplaces set client_id = 150, is_shiny = false, emptied_at = null, gave_egg = false
+ where user_id = '00000000-0000-0000-0000-00000000000a';
+insert into public.coder_bag (user_id, item_id, quantity)
+select '00000000-0000-0000-0000-00000000000a', v.id, v.n
+  from (values ('great-ball', 20), ('ultra-ball', 10)) v (id, n)
+on conflict (user_id, item_id) do update set quantity = excluded.quantity;
+
+-- 125 + 45 × 2 + 28 × 3 = 299, one short.
+create function pg_temp.one_short() returns void language sql security definer as $$
+  delete from public.coder_balls_used where user_id = '00000000-0000-0000-0000-00000000000a';
+  insert into public.coder_balls_used (user_id, item_id, quantity) values
+    ('00000000-0000-0000-0000-00000000000a', 'poke-ball', 125),
+    ('00000000-0000-0000-0000-00000000000a', 'great-ball', 45),
+    ('00000000-0000-0000-0000-00000000000a', 'ultra-ball', 28);
+$$;
+create function pg_temp.used() returns jsonb language sql as $$
+  select jsonb_agg(b -> 'used') from jsonb_array_elements(public.work() -> 'tools' -> 'balls') b;
+$$;
+create function pg_temp.filled() returns integer language sql as $$
+  select (public.work() -> 'tools' -> 'master_ball' ->> 'filled')::integer;
+$$;
+
+select pg_temp.one_short();
+select pg_temp.as_person();
+select is(pg_temp.used(), '[125, 45, 28]'::jsonb, 'work() says which balls were used toward the next Master Ball');
+select is(pg_temp.filled(), 299, 'a Great Ball counting as two Poké Balls and an Ultra Ball as three');
+select is(public.give_ball(pg_temp.workplace(1), 'great-ball'), '{"outcome": "hesitated", "master_balls": 1}'::jsonb,
+  'the ball that reaches 300 brings a Master Ball at once');
+select is(pg_temp.bag('master-ball'), 1, 'into the bag');
+select is(pg_temp.used(), '[0, 0, 0]'::jsonb, 'all 301 are used up, the one over with them');
+select is(pg_temp.bag('great-ball'), 19, 'and with no quantity said, one ball is handed over');
+
+reset role;
+select pg_temp.one_short();
+select pg_temp.as_person();
+select is(public.give_ball(pg_temp.workplace(1), 'great-ball', 10), '{"outcome": "hesitated", "master_balls": 1}'::jsonb,
+  'ten can be handed over at once');
+select is(pg_temp.used(), '[0, 9, 0]'::jsonb, 'and the nine after the one that reached 300 count toward the next');
+select is(pg_temp.bag('master-ball'), 2, 'which joins the Master Ball in the bag');
+select is(public.give_ball(pg_temp.workplace(3), 'great-ball', 10), '{"outcome": "hesitated", "master_balls": 0}'::jsonb,
+  'asked for ten with nine left');
+select is(pg_temp.bag('great-ball'), 0, 'it hands over the nine');
+select is(pg_temp.filled(), 36, 'which count with the rest, though they went to another client');
+select is(
+  (select jsonb_agg(distinct public.give_ball(pg_temp.workplace(1), 'ultra-ball', n)) from unnest(array[0, -5, null]) n),
+  '[{"outcome": "bad_quantity"}]'::jsonb, 'none and fewer are refused');
+
+reset role;
+update public.coder_balls set catch_rate = 255 where item_id = 'ultra-ball';
+select pg_temp.as_person();
+select is(public.give_ball(pg_temp.workplace(1), 'ultra-ball', 10) ->> 'outcome', 'egg', 'an egg comes of the first of ten');
+select is(pg_temp.bag('ultra-ball'), 9, 'and the other nine stay in the bag');
+select is(pg_temp.filled(), 39, 'the one that got it counting as any other');
+select is(public.give_ball(pg_temp.workplace(3), 'master-ball', 10) ->> 'outcome', 'egg', 'a Master Ball gets an egg');
+select is(pg_temp.bag('master-ball'), 1, 'so only one is ever handed over');
+select is(pg_temp.filled(), 39, 'and it counts for nothing toward the next');
+
+reset role;
+select is((select count(*)::int from public.coder_companions
+            where user_id = '00000000-0000-0000-0000-00000000000a' and ball = 'master-ball' and egg_from = 150), 1,
+  'the egg is in the Master Ball');
+select is(public.master_ball_filled('00000000-0000-0000-0000-00000000000b'), 0,
+  'and nobody else is any nearer to one of their own');
 
 select * from finish();
 rollback;

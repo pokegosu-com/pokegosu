@@ -57,14 +57,17 @@ export type Database = {
       coder_balls: {
         Row: {
           catch_rate: number
+          counts_as: number
           item_id: string
         }
         Insert: {
           catch_rate: number
+          counts_as: number
           item_id: string
         }
         Update: {
           catch_rate?: number
+          counts_as?: number
           item_id?: string
         }
         Relationships: [
@@ -74,6 +77,32 @@ export type Database = {
             isOneToOne: true
             referencedRelation: 'pokedex_items'
             referencedColumns: ['id']
+          },
+        ]
+      }
+      coder_balls_used: {
+        Row: {
+          item_id: string
+          quantity: number
+          user_id: string
+        }
+        Insert: {
+          item_id: string
+          quantity: number
+          user_id: string
+        }
+        Update: {
+          item_id?: string
+          quantity?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'coder_balls_used_item_id_fkey'
+            columns: ['item_id']
+            isOneToOne: false
+            referencedRelation: 'coder_balls'
+            referencedColumns: ['item_id']
           },
         ]
       }
@@ -597,6 +626,7 @@ export type Database = {
           friendship_per_partner_hour: number
           id: boolean
           legendary_client_rarity: number
+          master_ball_every: number
           milk_hours: number
           min_work_level: number
           points_per_hour: number
@@ -617,6 +647,7 @@ export type Database = {
           friendship_per_partner_hour: number
           id?: boolean
           legendary_client_rarity: number
+          master_ball_every: number
           milk_hours: number
           min_work_level: number
           points_per_hour: number
@@ -637,6 +668,7 @@ export type Database = {
           friendship_per_partner_hour?: number
           id?: boolean
           legendary_client_rarity?: number
+          master_ball_every?: number
           milk_hours?: number
           min_work_level?: number
           points_per_hour?: number
@@ -1599,10 +1631,7 @@ export type Database = {
       }
       at_work: { Args: { companion_id: string }; Returns: boolean }
       box: { Args: { time_zone?: string }; Returns: Json }
-      buy: {
-        Args: { quantity?: number; shop_item_id: string }
-        Returns: Json
-      }
+      buy: { Args: { quantity?: number; shop_item_id: string }; Returns: Json }
       claim: { Args: { companion_id: string; tokens: number }; Returns: Json }
       claim_enrollment: {
         Args: { api_key_hash: string; claim_hash: string }
@@ -1646,7 +1675,7 @@ export type Database = {
       }
       full_moon: { Args: { at: string }; Returns: boolean }
       give_ball: {
-        Args: { item_id: string; workplace_id: string }
+        Args: { item_id: string; quantity?: number; workplace_id: string }
         Returns: Json
       }
       hatch: { Args: { companion_id: string }; Returns: Json }
@@ -1732,6 +1761,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      master_ball_filled: { Args: { owner: string }; Returns: number }
       my_dex: {
         Args: never
         Returns: {
