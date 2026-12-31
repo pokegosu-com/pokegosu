@@ -11,7 +11,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = extensions, public;
 
-select plan(40);
+select plan(41);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'a@test.local');
@@ -216,6 +216,9 @@ select ok((select avg(public.client_gives_egg(129, 'poke-ball')::int) from gener
 select ok((select avg(public.client_gives_egg(130, 'great-ball')::int) from generate_series(1, 4000))
             > (select avg(public.client_gives_egg(130, 'poke-ball')::int) from generate_series(1, 4000)),
   'and a better ball does better');
+select ok((select avg(public.client_gives_egg(150, 'great-ball')::int) from generate_series(1, 100000))
+            between 0.0185 and 0.024,
+  'even for Mewtwo, at 3, where a Poké Ball gets 1.57% and a Great Ball 2.12%');
 
 select * from finish();
 rollback;
