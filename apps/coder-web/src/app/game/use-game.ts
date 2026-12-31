@@ -14,7 +14,7 @@ type Action =
   | { fn: 'receive_ribbon'; companion_id: string; ribbon_id: string }
   | { fn: 'set_markings'; companion_id: string; markings: number }
   | { fn: 'use_item'; companion_id: string; item_id: string }
-  | { fn: 'buy'; shop_item_id: string }
+  | { fn: 'buy'; shop_item_id: string; quantity?: number }
 
 /** What an action answered with; every game function answers with an outcome. */
 export type Outcome = { outcome: string } & Record<string, unknown>
@@ -69,12 +69,10 @@ export function useGame({ claims = false }: { claims?: boolean } = {}) {
       // Evolving hangs on the time of day where the person is.
       const args = fn === 'evolve' || fn === 'use_item' ? { ...rest, time_zone: timeZone() } : rest
       const { data, error } = await createClient().rpc(fn, args as never)
-      if (error) {
-        setFailure(error.message)
-      } else {
-        setLast({ action, outcome: data as Outcome, before })
-      }
+      if (!error) setLast({ action, outcome: data as Outcome, before })
       const loaded = await load()
+      // After the load, which clears what failed before it.
+      if (error) setFailure(error.message)
       // Starting and hatching leave tokens the partner can now take, which
       // opening the game would have claimed; claim them now rather than on
       // the next visit. The line said stays the start's or the hatch's.

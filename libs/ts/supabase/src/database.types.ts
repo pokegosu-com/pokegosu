@@ -1599,7 +1599,10 @@ export type Database = {
       }
       at_work: { Args: { companion_id: string }; Returns: boolean }
       box: { Args: { time_zone?: string }; Returns: Json }
-      buy: { Args: { shop_item_id: string }; Returns: Json }
+      buy: {
+        Args: { quantity?: number; shop_item_id: string }
+        Returns: Json
+      }
       claim: { Args: { companion_id: string; tokens: number }; Returns: Json }
       claim_enrollment: {
         Args: { api_key_hash: string; claim_hash: string }

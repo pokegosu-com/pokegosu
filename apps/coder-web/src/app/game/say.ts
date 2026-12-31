@@ -56,6 +56,8 @@ export function say(
     case 'buy:bought': {
       const name = action.fn === 'buy' ? bought?.(action.shop_item_id) : undefined
       if (o.companion_id) return `${josa(name ?? '알', '을')} 받았다!`
+      const quantity = action.fn === 'buy' ? (action.quantity ?? 1) : 1
+      if (quantity > 1) return `${name ? `${name} ` : ''}${exactTokens(quantity)}개를 구매했다!`
       return name ? `${josa(name, '을')} 구매했다!` : '구매했다!'
     }
     case 'buy:not_enough_points':
